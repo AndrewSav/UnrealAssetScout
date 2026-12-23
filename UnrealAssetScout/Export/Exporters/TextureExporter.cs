@@ -10,16 +10,19 @@ namespace UnrealAssetScout.Export.Exporters;
 // data has nothing to export and is declined rather than reported as a failure.
 internal static class TextureExporter
 {
+    private static readonly ExportOptions TextureOptions = new(
+        textureFormat: ETextureFormat.Png, exportHdrTexturesAsHdr: false);
+
     internal static ExportAttemptResult TryExport(UTexture texture, PackageExportContext packageContext, string outputDir, bool nestUnderPackage)
     {
         if (!HasImageData(texture))
             return ExportAttemptResult.NotHandled();
 
-        var bitmap = texture.Decode();
+        var bitmap = texture.Decode(TextureOptions);
         if (bitmap is null)
             return ExportAttemptResult.Failure($"{packageContext.Path}/{texture.Name}", "could not decode texture");
 
-        var bytes = bitmap.Encode(ETextureFormat.Png, false, out var ext);
+        var bytes = bitmap.Encode(TextureOptions, out var ext);
         var relativePath = ExportPathUtils.ComposeExportPath(
             packageContext.Path, ExportPathUtils.ComposeExportLeaf(texture), nestUnderPackage);
         var outPath = ExportPathUtils.ToOutputPath(outputDir, relativePath, $".{ext}");

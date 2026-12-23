@@ -14,7 +14,11 @@
 - An export no longer processes a file once per container that holds it. A file shipped in both a base container and a patch container that replaces it was exported twice, base copy last, so the dump held the unpatched file. Each path is now exported once, from the container the game itself reads it from, and `list` shows it once.
 - Planning an incremental run over a large dump is faster. The check that every recorded output still exists now lists the output directory once instead of asking about each file, and each imported package is looked up once per plan instead of once for every source that imports it. Together they cut the decision step to about a quarter of its time. Plans are unchanged.
 - `export simple` now streams the JSON it writes for files such as `AssetRegistry.bin` and `.locres` straight to disk, as `export json` already does, so a file whose JSON is too large to hold in a single string no longer fails. Output is unchanged, and a conversion that fails part way through no longer leaves a partial file behind.
-- Updated CUE4Parse to the latest commit. It fixes an intermittent access violation (0xC0000005) during exports that load animations. The native buffer holding compressed animation data could be freed by the garbage collector while it was still being decompressed, so the crash showed up only under sustained memory pressure and never on a single asset (FabianFG/CUE4Parse#441). Output may be different on the same input.
+- Updated CUE4Parse to the latest commit. Output may be different on the same input.
+  - It fixes an intermittent access violation (0xC0000005) during exports that load animations. The native buffer holding compressed animation data could be freed by the garbage collector while it was still being decompressed, so the crash showed up only under sustained memory pressure and never on a single asset (FabianFG/CUE4Parse#441).
+  - It replaces the vulnerable Microsoft.Bcl.Memory 9.0.0 (CVE-2026-26127) with 11.0.0.
+  - Textures are now decoded entirely in managed code, so `detex.dll` is no longer written next to the executable; an existing copy can be deleted.
+  - PNG files are compressed differently and some pixels differ slightly, and models name their material slots differently.
 
 ## v0.5.0
 

@@ -248,6 +248,7 @@ public sealed class TypeChainWalkerTests
             index is { IsNull: false } && index.Index < _resolutions.Count ? _resolutions[index.Index] : null;
 
         public string Name { get; set; } = "Stub";
+        public string? ArchiveName => null;
         public IFileProvider? Provider => null;
         public TypeMappings? Mappings => null;
         public FPackageFileSummary Summary => throw new NotSupportedException();

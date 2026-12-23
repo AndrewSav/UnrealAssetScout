@@ -6,13 +6,14 @@ file. This file covers the third-party components redistributed inside uas.exe
 and reproduces the attribution notices their licenses require. It does not
 change the license of UnrealAssetScout's own source code.
 
-Reviewed against CUE4Parse ec6595e4 and the package versions listed below.
+Reviewed against CUE4Parse 0c254e17 and the package versions listed below.
 
 CONTENTS
   1. CUE4Parse
   2. Packages redistributed in uas.exe
-  3. Native components NOT redistributed
-  4. Full license texts
+  3. Native libraries compiled into uas.exe
+  4. Native components NOT redistributed
+  5. Full license texts
 
 ---------------------------------------------------------------------------
 1. CUE4Parse
@@ -48,9 +49,10 @@ This library includes material developed by the following third-party libraries:
 - VGAudio (https://github.com/Thealexbarney/VGAudio/blob/master/LICENSE) - Copyright (c) 2016 Thealexbarney. Licensed under the MIT License.
 - SubstreamSharp (https://github.com/connorhaigh/SubstreamSharp/blob/master/Licence.txt) - Copyright (c) 2021 Connor Haigh. Licensed under the MIT License.
 - crunch (https://github.com/EpicGames/UnrealEngine/blob/4.27/Engine/Source/ThirdParty/Crunch/src/license.txt) - Copyright (c) 2010-2016 Richard Geldreich, Jr. and Binomial LLC. Licensed under the ZLIB license.
-- SwiftShader (https://swiftshader.googlesource.com/SwiftShader/+/HEAD/src/Device/ETC_Decoder.cpp) - Copyright 2016 The SwiftShader Authors. Licensed under the Apache License 2.0. Portions of the ETC decoder were translated to C# and modified.
 - AssetRipper.TextureDecoder (https://github.com/AssetRipper/AssetRipper.TextureDecoder/blob/master/LICENSE) - Copyright (c) 2022 ds5678. Licensed under the MIT License.
 - FFVII-Rebirth-Mesh-Patcher (https://github.com/nikolaybutnik/FFVII-Rebirth-Mesh-Patcher/blob/main/LICENSE) - Copyright (c) 2026 nikolaybutnik. Licensed under the MIT License.
+- Berrysoft.XXTea (https://github.com/Berrysoft/Berrysoft.XXTea/blob/master/LICENSE) - Copyright (c) 2019 Berrysoft. Licensed under the MIT License.
+- detex (https://github.com/hglm/detex/blob/master/LICENSE) - Copyright (c) 2015 Harm Hanemaaijer <fgenfb@yahoo.com>. Licensed under the ISC License.
 
 ---------------------------------------------------------------------------
 2. Packages redistributed in uas.exe
@@ -58,13 +60,16 @@ This library includes material developed by the following third-party libraries:
 
 Release builds are published as a single-file executable, so every package
 below is redistributed inside uas.exe. Grouped by license; full texts are in
-section 4.
+section 5.
 
---- MIT (39) ---
+--- MIT (40) ---
 
   AssetRipper.TextureDecoder 2.6.2
       Copyright (c) 2022 - 2026 ds5678
       https://github.com/AssetRipper/TextureDecoder
+  Berrysoft.XXTea 4.0.9
+      Copyright (c) 2019 Berrysoft
+      https://github.com/Berrysoft/Berrysoft.XXTea
   BouncyCastle.Cryptography 2.6.2
       Copyright (c) Legion of the Bouncy Castle Inc. 2000-2025
       https://www.bouncycastle.org/stable/nuget/csharp/website
@@ -108,7 +113,7 @@ section 4.
   MemoryPack.Generator 1.21.4
       (c) Cysharp, Inc.
       https://github.com/Cysharp/MemoryPack
-  Microsoft.Bcl.Memory 9.0.0
+  Microsoft.Bcl.Memory 11.0.0
       (c) Microsoft Corporation. All rights reserved.
       https://dot.net/
   NAudio.Core 2.2.1
@@ -219,7 +224,51 @@ project as THIRD-PARTY-NOTICES.txt in the SkiaSharp.NativeAssets.Win32 package, 
 at https://github.com/mono/SkiaSharp. They are incorporated here by reference.
 
 ---------------------------------------------------------------------------
-3. Native components NOT redistributed
+3. Native libraries compiled into uas.exe
+---------------------------------------------------------------------------
+
+CUE4Parse-Natives.dll is built from source together with CUE4Parse and is bundled
+inside uas.exe. These libraries are statically linked into it. Grouped by license;
+full texts are in section 5.
+
+--- MIT (6) ---
+
+  Animation Compression Library (ACL) 2.1.0
+      Copyright (c) 2017 Nicholas Frechette & Animation Compression Library contributors
+      https://github.com/nfrechette/acl
+  Brotli 1.1.1-rc0
+      Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+      https://github.com/google/brotli
+  Realtime Math (RTM) 2.2.0
+      Copyright (c) 2018 Nicholas Frechette
+      https://github.com/nfrechette/rtm
+  UsmapGen 1.0.0
+      Copyright (c) 2026 Marcel K.
+      https://github.com/Ka1serM/UsmapGen
+  Zycore 1.5.2
+      Copyright (c) 2018-2024 Florian Bernd
+      Copyright (c) 2018-2024 Joel Hoener
+      https://github.com/zyantific/zycore-c
+  Zydis 4.1.1
+      Copyright (c) 2014-2024 Florian Bernd
+      Copyright (c) 2014-2024 Joel Hoener
+      https://github.com/zyantific/zydis
+
+--- BSD-3-Clause (3) ---
+
+  Alembic 1.8.9
+      TM & (c) 2009-2015 Lucasfilm Entertainment Company Ltd. or Lucasfilm Ltd.
+      (c) 2009-2015 Sony Pictures Imageworks Inc. All rights reserved.
+      https://github.com/alembic/alembic
+  Imath 3.1.12
+      Copyright Contributors to the OpenEXR Project. All rights reserved.
+      https://github.com/AcademySoftwareFoundation/Imath
+  Zstandard 1.5.7
+      Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+      https://github.com/facebook/zstd
+
+---------------------------------------------------------------------------
+4. Native components NOT redistributed
 ---------------------------------------------------------------------------
 
 These are downloaded to the user's machine at run time when needed and are not
@@ -228,10 +277,9 @@ shipped as part of any UnrealAssetScout release artifact:
   oodle-data-shared.dll / oo2core_9_win64.dll - Oodle Data Compression,
       (c) Epic Games Tools LLC / RAD Game Tools. Proprietary; not redistributed.
   zlib-ng2.dll - zlib-ng, zlib license.
-  detex.dll - detex texture decompression, MIT License.
 
 ---------------------------------------------------------------------------
-4. Full license texts
+5. Full license texts
 ---------------------------------------------------------------------------
 
 ===========================================================================
@@ -492,6 +540,40 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ===========================================================================
+BSD 3-Clause License
+===========================================================================
+
+BSD 3-Clause License (Alembic, Imath, Zstandard)
+
+In the third condition, the copyright holder is named as "Industrial Light &
+Magic" for Alembic, and as "Facebook" and "Meta" for Zstandard.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+ * Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+===========================================================================
 Microsoft Public License (Ms-PL)
 ===========================================================================
 
@@ -579,7 +661,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 ISC-style License
 ===========================================================================
 
-ISC-style License (vgmstream)
+ISC-style License (vgmstream, detex)
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted, provided that the above

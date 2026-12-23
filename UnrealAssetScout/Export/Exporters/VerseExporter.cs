@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Verse;
 using UnrealAssetScout.Package;
@@ -11,7 +12,11 @@ internal static class VerseExporter
 {
     internal static ExportAttemptResult TryExport(UObject export, PackageExportContext packageContext, string outputDir, bool nestUnderPackage)
     {
-        if (export is not UVerseDigest verseDigest || string.IsNullOrWhiteSpace(verseDigest.ReadableCode))
+        if (export is not UVerseDigest { ReadableCode: { } encodedCode })
+            return ExportAttemptResult.NotHandled();
+
+        var readableCode = Encoding.UTF8.GetString(encodedCode);
+        if (string.IsNullOrWhiteSpace(readableCode))
             return ExportAttemptResult.NotHandled();
 
         try
@@ -20,7 +25,7 @@ internal static class VerseExporter
                 outputDir,
                 ExportPathUtils.ComposeExportPath(packageContext.Path, ExportPathUtils.ComposeExportLeaf(export), nestUnderPackage),
                 ".verse");
-            ExportPathUtils.WriteFile(outPath, verseDigest.ReadableCode);
+            ExportPathUtils.WriteFile(outPath, readableCode);
             return ExportAttemptResult.Success($"{packageContext.Path}/{export.Name}", outPath);
         }
         catch (Exception e)

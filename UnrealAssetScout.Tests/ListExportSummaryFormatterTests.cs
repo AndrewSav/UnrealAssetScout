@@ -116,6 +116,7 @@ public class ListExportSummaryFormatterTests
     private sealed class ExportMapOnlyPackage(string?[] exportClassNames) : IPackage
     {
         public string Name { get; set; } = "TestAsset";
+        public string? ArchiveName => null;
         public IFileProvider? Provider => null;
         public TypeMappings? Mappings => null;
         public FPackageFileSummary Summary => new();
