@@ -19,7 +19,8 @@ internal static class ListProcessor
         DefaultFileProvider provider,
         Options options,
         TextWriter? outputFileWriter = null,
-        IReadOnlySet<string>? typeFilteredPaths = null)
+        IReadOnlySet<string>? typeFilteredPaths = null,
+        UsmapGeneration? usmapGeneration = null)
     {
         var files = ProviderFiles.Resolved(provider).ToList();
         AppLog.Information("Found {Count} files", files.Count);
@@ -60,7 +61,8 @@ internal static class ListProcessor
             {
                 if (typesFormatEnabled)
                 {
-                    var packageContext = PackageLoadSupport.PreparePackageForExport(provider, file, markUsmap: false);
+                    var packageContext = PackageLoadSupport.PreparePackageForExport(
+                        provider, file, markUsmap: false, usmapGeneration is null ? null : usmapGeneration.TryGenerate);
                     using var packageFileLogContext =
                         RuntimeLogging.PushFileProgressContext(listedFileIndex, matchingFileCount, options.LogCounter);
                     foreach (var row in ListExportSummaryFormatter.FormatPackageExports(path, packageContext))

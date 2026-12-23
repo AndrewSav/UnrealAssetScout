@@ -19,5 +19,6 @@ internal enum StaleReason
     SkipListChanged,
     UsmapTypeChanged,
     BlockedNameNowKnown,
+    UsmapNowAvailable,
     Propagated
 }

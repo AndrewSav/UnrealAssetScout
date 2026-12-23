@@ -8,6 +8,7 @@ using CUE4Parse.UE4.IO.Objects;
 using UnrealAssetScout.Config;
 using UnrealAssetScout.Export;
 using UnrealAssetScout.Logging;
+using UnrealAssetScout.Package;
 using UnrealAssetScout.Statistics;
 using UnrealAssetScout.Utils;
 
@@ -27,7 +28,8 @@ internal static class IncrementalRunner
         AbstractVfsFileProvider provider,
         Options options,
         LogLevelCounterSink? compactCounterSink,
-        IReadOnlySet<string>? typeFilteredPaths)
+        IReadOnlySet<string>? typeFilteredPaths,
+        UsmapGeneration? usmapGeneration = null)
     {
         var outputDir = options.OutputDirectory!;
         var mode = options.Mode!.Value;
@@ -50,6 +52,12 @@ internal static class IncrementalRunner
         AnnouncePlanStart(previous, options, outputDir);
         var manifestMillis = stepWatch.ElapsedMilliseconds;
         stepWatch.Restart();
+
+        // PLAN compares mappings before any package is loaded, so waiting for the first package that
+        // needs them would make every source that ever used mappings look stale, and would never retry
+        // one that failed for lack of them.
+        if (PlanNeedsMappings(previous, options.Rebuild))
+            usmapGeneration?.TryGenerate();
 
         var usmap = UsmapFingerprints.From(provider.MappingsForGame);
         var fingerprints = SourceFingerprintIndex.Build(provider);
@@ -126,7 +134,8 @@ internal static class IncrementalRunner
             incrementalWorkList: plan.Baseline is null ? null : new HashSet<string>(plan.WorkList),
             recorder: recorder,
             constituentsOf: path => sources.TryGetValue(path, out var candidate) ? candidate.Constituents : null,
-            audioDisambiguation: effectiveAudioDisambiguation);
+            audioDisambiguation: effectiveAudioDisambiguation,
+            tryGenerateMappings: usmapGeneration is null ? null : GenerateMappings);
 
         var records = recorder.Records;
 
@@ -185,7 +194,22 @@ internal static class IncrementalRunner
             "Commit: deleted {Deleted:N0} orphaned output(s), manifest written in {Seconds:N1}s",
             deleted, commitWatch.Elapsed.TotalSeconds);
         return (0, stats);
+
+        bool GenerateMappings()
+        {
+            if (!usmapGeneration.TryGenerate())
+                return false;
+
+            usmap = UsmapFingerprints.From(provider.MappingsForGame);
+            recorder.UseUsmap(usmap);
+            return true;
+        }
     }
+
+    internal static bool PlanNeedsMappings(ExportManifest? previous, bool rebuild) =>
+        !rebuild && previous is not null &&
+        (previous.Usmap is { Types.Count: > 0 } ||
+         previous.Sources.Values.Any(source => source.S == SourceStatus.FailedWithoutUsmap));
 
     // Two origins writing one file makes the dump depend on the order the run happened to take, so
     // it is reported rather than left to be discovered as a missing output later. Every one is

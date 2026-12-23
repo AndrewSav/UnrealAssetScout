@@ -4,6 +4,8 @@ CLI tool for listing and exporting Unreal Engine assets from game `.pak`/IoStore
 
 > Note: This project was written with help from [Claude Code](https://claude.ai/code) and [Codex](https://openai.com/codex/).
 
+UnrealAssetScout runs on 64-bit Windows.
+
 ## Motivation and intended usage
 
 Most people use [FModel](https://github.com/4sval/FModel) for extracting game assets from UE games, which is an excellent tool. I however wanted something that I can run quickly and repeatedly from the command line:
@@ -57,7 +59,7 @@ UnrealAssetScout update
 - `-g`, `--game` (required): Value from CUE4Parse `EGame` enum (example: `GAME_UE5_4`), that indicate the Unreal Engine version the game uses. You can usually guess this value from the Details tab of Properties dialog of the game exe file.
 - `-a`, `--aes`: AES-256 key (hex) for encrypted containers. Some games require an AES key for all relevant archives, some only for part of the content, and some not at all.
 - `-A`, `--aes-file`: Path to a text file whose first line is the AES-256 key. If you pass both `--aes` and `--aes-file`, the file value wins.
-- `-u`, `--usmap`: Path to `.usmap` file for unversioned assets. Some files can be read without mappings, while others need them for unversioned property decoding.
+- `-u`, `--usmap`: Path to `.usmap` file for unversioned assets. Some files can be read without mappings, while others need them for unversioned property decoding. If you leave it out and the game needs mappings, UnrealAssetScout generates them from the game executable with [UsmapGen](https://github.com/Ka1serM/UsmapGen), and says so at the start and the end of the run. See "Generated mappings" below.
 - `-f`, `--filter`: Regex path filter
 - `-e`, `--expression`: Filter packages by their cached export summary using a boolean expression such as `UTexture and %exports > 1`. This only works together with `--types`. See below for more details about expression filtering.
 - `-T`, `--types`: Path to a CSV produced by `list --format types`. UnrealAssetScout reads that file as cached package-summary data for `--expression`, instead of reloading every package just to decide what to include. This only works together with `--expression`. Warning: `--types` uses a previously generated `list --format types` CSV file as cached package summary data. It is your responsibility to regenerate that file whenever the game's pak/utoc contents change; otherwise `--expression` filtering can be stale or incorrect.
@@ -121,6 +123,18 @@ rather than overwriting your working copy.
 
 The replaced executable is left beside the new one as `uas.exe.old`, because Windows will not delete
 a running program. The next `uas` run of any kind removes it.
+
+### Generated mappings
+
+When `--usmap` is not given, a run starts without mappings. The first package that turns out to need them makes UnrealAssetScout find the game executable from the `--paks` path, looking in `<Project>\Binaries\Win64` or `WinGDK` next to `<Project>\Content\Paks`, and have UsmapGen read the mappings from it. The run then carries on with them. If no package needs mappings, nothing is generated. An incremental run over a dump that used mappings generates them at the start instead, because it needs them to work out what changed. This applies to `export`, except `raw` and `simple`, and to `list --format types`.
+
+The executable is only read, never run. The output names it and the number of types found, and repeats at the end that generated mappings were used.
+
+- This does not work for every game. UsmapGen supports Unreal Engine 4.18 and later, and an executable it cannot make sense of gives no mappings. `--log-libs` shows the reason.
+- If no mappings can be generated, the output says so and the run goes on: packages that need mappings are reported as failed, and all others are processed. The next run that has mappings, given or generated, retries the failed ones.
+- Generated mappings are usually right but not guaranteed. UsmapGen can leave out a property without any warning, and the values of that type are then read under the wrong names. If a `.usmap` dumped from the running game is available, prefer it.
+- Property names can differ in letter case from a `.usmap` dumped from the running game, for example `HP` instead of `Hp`. Switching an existing dump between the two re-exports the packages affected.
+- A `.usmap` given with `--usmap` always wins, and nothing is generated.
 
 ### Response file
 

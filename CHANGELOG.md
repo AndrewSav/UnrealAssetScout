@@ -20,6 +20,7 @@
   - Textures are now decoded entirely in managed code, so `detex.dll` is no longer written next to the executable; an existing copy can be deleted.
   - PNG files are compressed differently and some pixels differ slightly, and models name their material slots differently.
 - `export raw` now counts files without an extension in its "Raw file(s) copied" total. They were always exported, only left out of the count.
+- When a package needs mappings and `--usmap` is not given, they are now generated from the game executable with UsmapGen, and the output says so. If that fails, the run goes on without mappings as before. A package that failed for lack of mappings is now retried by the next incremental run that has them, where it used to need `--rebuild`. See `Generated mappings` in the README.
 
 ## v0.5.0
 

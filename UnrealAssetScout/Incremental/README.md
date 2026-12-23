@@ -95,6 +95,7 @@ stops and names the actual mismatch rather than silently falling back to a full 
 - The recorded consulted-types set (`t`) intersects the closure of everything that changed in the
   usmap
 - Any recorded blocked name (`u`) is now present in the current usmap's types or enums
+- The recorded status `s` is `failed-without-usmap` and there is a usmap now
 
 A source directly stale by any of these, or reachable from one by staleness propagation, joins
 the work list; everything else carries forward. The dependency rule above must stay eager over
@@ -289,6 +290,12 @@ recorded type name it used has effectively disappeared.
 The block is left out in `simple` and `raw`, which never load a package, so no source in them
 records a usmap type for it to invalidate. PLAN reads a missing block as an empty one.
 
+Without `--usmap`, mappings are generated when the first package that needs them is reached, which is
+after PLAN. A manifest whose block has types, or with a source that failed for lack of mappings, is the
+exception: PLAN needs them to decide what is stale, so they are generated before PLAN. When they arrive during EXECUTE instead, `SourceRecorder` and the manifest
+switch to them there. A source exported earlier in that run recorded its names as unanswered, so the
+next run exports it once more.
+
 `fingerprints` is keyed by path id, not by source: a payload file is not a source in every mode
 but still needs a hash so its change can invalidate whatever reads it, and a dependency identity
 (a package name, or a `packageid:` token) is interned into `paths` and keyed the same way so its
@@ -309,7 +316,7 @@ found to hash.
 | `x` | `clrTypeSets` id: CLR export type names for the skip predicate. `json` mode only |
 | `e` | Set when any extracted sound came from an unfingerprinted external file |
 | `b` | `true`, `false` or `unknown`; see the sticky-parts entry below |
-| `s` | `ok`, `failed`, or `skipped-by-skip-list` |
+| `s` | `ok`, `failed`, `failed-without-usmap`, or `skipped-by-skip-list` |
 | `ms` | Milliseconds this source took to export, measured across the work between `BeginSource` and `EndSource`. Carried forward unchanged for a source this run did not re-export, so a plan can total the cost of every source it covers, not only the ones it re-exported |
 
 A source with `s` of `skipped-by-skip-list` carries only `x` of those export-derived fields. The skip
@@ -636,7 +643,7 @@ the chain table is populated should be checked against this invariant by hand.
 package succeeded.** `SourceStatus` has no partial state. Recording such a source as `ok` because
 it still produced some outputs was an actual defect during implementation: a manifest that claims
 `ok` with a shorter output list than a healthy run would hide a real failure indefinitely, since
-`ExportPlanner` never reads `s` and the output-missing staleness rule only fires when a
+`ExportPlanner` does not act on `failed` and the output-missing staleness rule only fires when a
 previously-tracked output later goes missing, not when one was never produced in the first place.
 Skip-list-driven emptiness is checked first and recorded as `skipped-by-skip-list` instead, because
 a skipped package never attempts an export and so never has a failure to report.
@@ -675,7 +682,7 @@ an option to the CLI means adding a row here.
 | `--game` | Gate, `game` |
 | `--paks`, `--aes`, `--aes-file` | Gate, indirectly: a wrong or missing key unmounts containers and the `containers` check fires. The key itself is never recorded |
 | `--output` | Identity; it is where the manifest lives |
-| `--usmap` | Not recorded. The file's content is fingerprinted semantically instead, so regenerating it to a different path is not a change |
+| `--usmap` | Not recorded. The file's content is fingerprinted semantically instead, so regenerating it to a different path is not a change. Not gated either: adding, dropping or changing it between runs never stops one. Mappings generated because the option was left out are fingerprinted the same way, so switching between a file and generated mappings re-exports what depends on the types that differ |
 | `--filter`, `--expression`, `--types` | Scope |
 | `--skip-types`, `--skip-types-file`, `--no-skip-types` | Precise, resolved into `skipTypes`; `json` only |
 | `--script-bytecode` | Precise, `scriptBytecode`; `json` only |
@@ -728,7 +735,8 @@ let the next run skip cheaply.
 7. Output content is not verified, only existence. An output modified outside the tool goes
    unnoticed.
 8. Transient export failures are not retried; a failed source is invalidated by the same rules as
-   any other, not automatically re-attempted.
+   any other, not automatically re-attempted. The exception is a source that failed because it needed
+   mappings and there were none: it is retried once there are.
 9. A dump carried across an accepted tool version change is no longer bit-exact. This is explicit
     user consent, reported on every subsequent run, and only `--rebuild` closes it.
 10. For an IoStore package present in more than one mounted container (a base container and a patch

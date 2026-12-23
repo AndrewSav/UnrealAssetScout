@@ -74,6 +74,25 @@ public sealed class ExportPlannerUsmapTests
         Assert.Equal(["Game/A.uasset"], nowPopulated.Plan!.WorkList);
     }
 
+    [Theory]
+    [InlineData(SourceStatus.FailedWithoutUsmap, true, true)]
+    [InlineData(SourceStatus.FailedWithoutUsmap, false, false)]
+    [InlineData(SourceStatus.Failed, true, false)]
+    public void Plan_FailedSource_IsRetriedOnlyWhenItLackedMappingsThatNowExist(
+        string status, bool usmapAvailable, bool expectedStale)
+    {
+        var manifest = PlanInputsFixture.Manifest("Game/A.uasset");
+        manifest.Sources[0].S = status;
+
+        var result = ExportPlanner.Plan(PlanInputsFixture.Create(
+            manifest: manifest,
+            sources: PlanInputsFixture.Sources("Game/A.uasset"),
+            fingerprints: PlanInputsFixture.Fingerprints("Game/A.uasset"),
+            usmap: usmapAvailable ? Snapshot(types: Graph()) : UsmapSnapshot.Empty));
+
+        Assert.Equal(expectedStale, result.Plan!.WorkList.Count > 0);
+    }
+
     [Fact]
     public void Plan_ChangedTypeInsideTheClosure_IsStale()
     {

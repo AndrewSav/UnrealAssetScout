@@ -15,7 +15,8 @@ namespace UnrealAssetScout.Package;
 internal static class PackageLoadSupport
 {
     // This is called from list/export processors to load the package when file-level signals are insufficient.
-    internal static PackageExportContext PreparePackageForExport(AbstractFileProvider provider, GameFile file, bool markUsmap)
+    internal static PackageExportContext PreparePackageForExport(
+        AbstractFileProvider provider, GameFile file, bool markUsmap, Func<bool>? tryGenerateMappings = null)
     {
         var path = file.Path;
         // Start with the cheapest usmap signal we have from the file itself so we can avoid package loads
@@ -24,12 +25,22 @@ internal static class PackageLoadSupport
         var hasMappings = provider.MappingsForGame is not null;
         var prefix = GetUsmapPrefix(markUsmap, requirement);
 
+        if (requirement == UsmapRequirement.RequiresUsmap && !hasMappings)
+            hasMappings = tryGenerateMappings?.Invoke() ?? false;
+
         // If the file-level probe already says mappings are required and the provider has none loaded,
         // fail early instead of attempting a package load that can only reproduce the same outcome.
         if (requirement == UsmapRequirement.RequiresUsmap && !hasMappings)
             return new PackageExportContext(null, path, requirement, prefix, PackageLoadResult.FailureRequiresUsmap);
 
         var loadResult = TryLoadPackage(provider, file);
+        if (loadResult.Result == PackageLoadResult.FailureRequiresUsmap && !hasMappings &&
+            tryGenerateMappings?.Invoke() == true)
+        {
+            hasMappings = true;
+            loadResult = TryLoadPackage(provider, file);
+        }
+
         if (loadResult.Result != PackageLoadResult.Success)
         {
             // Preserve an explicit "requires usmap" load failure when one occurs, otherwise fall back to the
@@ -75,9 +86,10 @@ internal static class PackageLoadSupport
         AbstractFileProvider provider,
         GameFile file,
         bool markUsmap,
-        Action<PackageExportContext> processPackage)
+        Action<PackageExportContext> processPackage,
+        Func<bool>? tryGenerateMappings = null)
     {
-        var packageContext = PreparePackageForExport(provider, file, markUsmap);
+        var packageContext = PreparePackageForExport(provider, file, markUsmap, tryGenerateMappings);
         if (packageContext.LoadResult == PackageLoadResult.Success)
             processPackage(packageContext);
 

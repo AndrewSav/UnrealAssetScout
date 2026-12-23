@@ -189,6 +189,9 @@ internal static class ExportPlanner
             return StaleReason.BlockedNameNowKnown;
         }
 
+        if (entry.S == SourceStatus.FailedWithoutUsmap && inputs.Usmap.TypeFingerprints.Count > 0)
+            return StaleReason.UsmapNowAvailable;
+
         return StaleReason.None;
     }
 

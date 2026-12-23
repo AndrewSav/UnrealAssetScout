@@ -38,6 +38,7 @@ internal sealed record PlanStatistics(
         StaleReason.SkipListChanged => "skip list changed",
         StaleReason.UsmapTypeChanged => "usmap type changed",
         StaleReason.BlockedNameNowKnown => "blocked name now known",
+        StaleReason.UsmapNowAvailable => "usmap now available",
         StaleReason.Propagated => "propagated from another source",
         _ => reason.ToString()
     };

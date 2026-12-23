@@ -36,7 +36,8 @@ public static class ExportProcessor
         IReadOnlySet<string>? incrementalWorkList = null,
         SourceRecorder? recorder = null,
         Func<string, IReadOnlyList<string>?>? constituentsOf = null,
-        bool audioDisambiguation = false)
+        bool audioDisambiguation = false,
+        Func<bool>? tryGenerateMappings = null)
     {
         var mountedPath = provider.MountedVfs.FirstOrDefault()?.Path;
         var gameDirectory = string.IsNullOrWhiteSpace(mountedPath)
@@ -85,6 +86,13 @@ public static class ExportProcessor
             ? new CompactProgress(totalWorkItems, compactCounterSink)
             : null;
         var processedWorkItems = 0;
+        Func<bool>? generateBelowProgress = tryGenerateMappings is null
+            ? null
+            : () =>
+            {
+                progress?.LeaveOnScreen();
+                return tryGenerateMappings();
+            };
 
         foreach (var entry in fileDecisions)
         {
@@ -120,7 +128,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new JsonPackageProcessor(outputDir, verbose, jsonSkipTypeNames),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Textures:
@@ -128,7 +136,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new TexturesPackageProcessor(outputDir, verbose, runStatsAccumulator.ModeStats),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Models:
@@ -136,7 +144,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new ModelsPackageProcessor(outputDir, verbose, runStatsAccumulator.ModeStats),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Animations:
@@ -144,7 +152,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new AnimationsPackageProcessor(outputDir, verbose, runStatsAccumulator.ModeStats),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Audio:
@@ -152,7 +160,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new AudioPackageProcessor(item, outputDir, verbose, runStatsAccumulator.ModeStats, recorder, audioDisambiguation),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Verse:
@@ -160,7 +168,7 @@ public static class ExportProcessor
                     runStatsAccumulator.RecordRequirement(ProcessPackageMode(
                         item, markUsmap,
                         new VersePackageProcessor(outputDir, verbose, runStatsAccumulator.ModeStats),
-                        recorder, constituentsOf?.Invoke(path)));
+                        recorder, constituentsOf?.Invoke(path), generateBelowProgress));
                     break;
 
                 case ExportMode.Simple:
@@ -191,7 +199,8 @@ public static class ExportProcessor
         bool markUsmap,
         PackageModeProcessorBase processor,
         SourceRecorder? recorder,
-        IReadOnlyList<string>? constituents)
+        IReadOnlyList<string>? constituents,
+        Func<bool>? tryGenerateMappings)
     {
         var packageContext = new PackageExportContext(null, item.Path, UsmapRequirement.Unknown, "", PackageLoadResult.Success);
         recorder?.BeginSource(item.Path, constituents ?? [item.Path]);
@@ -199,10 +208,15 @@ public static class ExportProcessor
 
         try
         {
-            packageContext = PackageLoadSupport.ProcessPackage(item.Provider, item.File, markUsmap, processor.ProcessPackage);
+            packageContext = PackageLoadSupport.ProcessPackage(
+                item.Provider, item.File, markUsmap, processor.ProcessPackage, tryGenerateMappings);
             if (packageContext.LoadResult != PackageLoadResult.Success)
             {
-                status = SourceStatus.Failed;
+                // With mappings loaded, recording it as a lack of them would retry it on every run.
+                status = packageContext.LoadResult == PackageLoadResult.FailureRequiresUsmap &&
+                         item.Provider.MappingsForGame is null
+                    ? SourceStatus.FailedWithoutUsmap
+                    : SourceStatus.Failed;
                 AppLog.Warning("[FAILED]   {Prefix}{Path}: could not load package", packageContext.Prefix, packageContext.Path);
             }
             else if (packageContext.Package is { } package)

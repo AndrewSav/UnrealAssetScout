@@ -216,7 +216,7 @@ internal static class ConfigOptionsSupport
             ConfigOptionFactory.CreateEnumOption<EGame>("--game", "-g", "Game/engine version from the EGame enum, e.g. GAME_UE5_4", required: true, recursive: true),
             ConfigOptionFactory.CreateStringOption("--aes", "-a", "AES-256 encryption key, e.g. 0xABCD1234...", recursive: true),
             ConfigOptionFactory.CreateExistingFileOption("--aes-file", "-A", "Path to a text file whose first line is the AES-256 key", recursive: true),
-            ConfigOptionFactory.CreateExistingFileOption("--usmap", "-u", "Path to a .usmap mappings file", recursive: true),
+            ConfigOptionFactory.CreateExistingFileOption("--usmap", "-u", "Path to a .usmap mappings file. When omitted and the game needs one, mappings are generated from the game executable", recursive: true),
             ConfigOptionFactory.CreateStringOption("--filter", "-f", "Regular expression; only files whose path matches are processed. On an incremental run, narrowing this deletes every previously exported output outside the new scope", recursive: true),
             ConfigOptionFactory.CreateStringOption("--expression", "-e", "Type filter expression; requires --types", recursive: true),
             ConfigOptionFactory.CreateExistingFileOption("--types", "-T", "Path to a list --format types CSV file; requires --expression", recursive: true),

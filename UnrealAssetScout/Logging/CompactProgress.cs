@@ -36,6 +36,15 @@ internal sealed class CompactProgress(int totalWorkItems, LogLevelCounterSink co
         WriteLine(processedWorkItems);
     }
 
+    // Rendering moves the cursor up over the previous drawing, which would erase a message logged
+    // since then. Starting over on a new line keeps the message.
+    public void LeaveOnScreen()
+    {
+        if (_hasDrawn)
+            Console.Error.WriteLine();
+        _hasDrawn = false;
+    }
+
     public void Complete(int processedWorkItems)
     {
         WriteLine(processedWorkItems);

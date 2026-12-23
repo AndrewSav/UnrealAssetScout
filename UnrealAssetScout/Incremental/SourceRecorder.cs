@@ -20,6 +20,7 @@ internal sealed class SourceRecorder(string outputDir, UsmapSnapshot usmap, bool
     private readonly List<SourceRecord> _records = [];
     private readonly List<ExportedArtifact> _artifacts = [];
     private Pending? _current;
+    private UsmapSnapshot _usmap = usmap;
 
     internal IReadOnlyList<SourceRecord> Records => _records;
 
@@ -27,6 +28,9 @@ internal sealed class SourceRecorder(string outputDir, UsmapSnapshot usmap, bool
     // needs each artifact's origin to tell one file shared by two sources from two files fighting
     // over one name. Origins are a property of the run, not of the dump, so they are not serialized.
     internal IReadOnlyList<ExportedArtifact> Artifacts => _artifacts;
+
+    // Mappings can arrive part way through a run, when the first package that needs them is reached.
+    internal void UseUsmap(UsmapSnapshot generated) => _usmap = generated;
 
     internal void BeginSource(string path, IReadOnlyList<string> constituents) =>
         _current = new Pending(path, [.. constituents]);
@@ -53,7 +57,7 @@ internal sealed class SourceRecorder(string outputDir, UsmapSnapshot usmap, bool
         pending.Dependencies.UnionWith(PackageDependencyReader.Read(package, provider));
 
         var layoutProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var chain = TypeChainWalker.Walk(exports, usmap, layoutProviders);
+        var chain = TypeChainWalker.Walk(exports, _usmap, layoutProviders);
         pending.UsmapTypes = [.. chain.Known];
         pending.UnknownTypes = [.. chain.Stopped];
 

@@ -14,6 +14,7 @@ using UnrealAssetScout.Export;
 using UnrealAssetScout.Incremental;
 using UnrealAssetScout.List;
 using UnrealAssetScout.Logging;
+using UnrealAssetScout.Package;
 using UnrealAssetScout.Statistics;
 using UnrealAssetScout.TypeFiltering;
 using UnrealAssetScout.Update;
@@ -135,6 +136,10 @@ public static class Program
                 }
             }
 
+            var usmapGeneration = options.UsmapPath is null
+                ? new UsmapGeneration(provider, options.PaksDirectory!)
+                : null;
+
             if (options.MarkUsmap)
                 AppLog.Information("Usmap marker enabled: files that require usmap are prefixed with [*].");
 
@@ -149,12 +154,12 @@ public static class Program
             {
                 if (options.Mode is null)
                 {
-                    ListProcessor.ListFiles(provider, options, listOutputWriter, typeFilteredPaths);
+                    ListProcessor.ListFiles(provider, options, listOutputWriter, typeFilteredPaths, usmapGeneration);
                 }
                 else
                 {
                     var (exitCode, incrementalStats) = IncrementalRunner.Run(
-                        provider, options, compactCounterSink, typeFilteredPaths);
+                        provider, options, compactCounterSink, typeFilteredPaths, usmapGeneration);
                     if (exitCode != 0)
                         return exitCode;
 
@@ -162,6 +167,7 @@ public static class Program
                 }
             }
 
+            usmapGeneration?.WriteSummary();
             RuntimeReporting.WriteCompletionSummary(totalStopwatch.Elapsed, runStats, compactProgressEnabled);
             return 0;
         }
