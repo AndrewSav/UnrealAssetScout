@@ -5,16 +5,14 @@ namespace UnrealAssetScout.Tests;
 
 public sealed class UsmapFingerprintsTests
 {
-    private static Struct Type(
+    private static void Type(
         TypeMappings context, string name, string? super, params (int Index, string Name, PropertyType Type)[] properties)
     {
         var map = properties.ToDictionary(
             property => property.Index,
             property => new PropertyInfo(property.Index, property.Name, property.Type, 1));
 
-        var result = new Struct(context, name, super, map, properties.Length);
-        context.Types[name] = result;
-        return result;
+        context.Types[name] = new Struct(context, name, super, map, properties.Length);
     }
 
     private static PropertyType Simple(string type) => new(type);

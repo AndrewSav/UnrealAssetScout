@@ -44,7 +44,7 @@ internal static class PlanInputsFixture
             ResolvePackagePath: resolvePackagePath ?? (_ => null));
 
     internal static Dictionary<string, SourceCandidate> Sources(params string[] paths) =>
-        paths.ToDictionary(path => path, path => new SourceCandidate(path, [path]));
+        paths.ToDictionary(path => path, path => new SourceCandidate([path]));
 
     // A manifest with one entry per given path, each with itself as its only constituent,
     // one output, and fingerprints matching Fingerprints(paths).

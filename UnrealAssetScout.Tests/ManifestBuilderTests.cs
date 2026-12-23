@@ -28,7 +28,7 @@ public sealed class ManifestBuilderTests
     [Fact]
     public void Build_JsonMode_RecordsTheJsonSettingsButNotAudioDisambiguation()
     {
-        var manifest = NewBuilder(ExportMode.Json, skipTypes: ["UTexture"], scriptBytecode: true).Build();
+        var manifest = NewBuilder(skipTypes: ["UTexture"], scriptBytecode: true).Build();
 
         Assert.Equal("json", manifest.Mode);
         Assert.Equal(["UTexture"], manifest.SkipTypes);

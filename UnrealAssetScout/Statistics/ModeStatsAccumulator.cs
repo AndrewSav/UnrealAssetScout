@@ -1,15 +1,12 @@
-﻿using System.Collections.Generic;
+﻿namespace UnrealAssetScout.Statistics;
 
-namespace UnrealAssetScout.Statistics;
-
-// Counts successful mode-specific processing hits and keeps a per-key breakdown for later reporting.
+// Counts successful mode-specific processing hits for later reporting. A hit with a blank key is not counted.
 // Owned by RunStatsAccumulator, configured by ExportProcessor for the active mode path, and built
 // into ModeStats when RunStats is assembled.
 internal sealed class ModeStatsAccumulator
 {
     private string? _summaryLabel;
     private int _hitCount;
-    private readonly Dictionary<string, int> _hitsByKey = [];
 
     internal void SetSummaryLabel(string summaryLabel) => _summaryLabel = summaryLabel;
 
@@ -19,11 +16,10 @@ internal sealed class ModeStatsAccumulator
             return;
 
         _hitCount++;
-        _hitsByKey[key] = _hitsByKey.GetValueOrDefault(key) + 1;
     }
 
     internal ModeStats? Build()
         => _hitCount > 0 && !string.IsNullOrWhiteSpace(_summaryLabel)
-            ? new ModeStats(_summaryLabel, _hitCount, new Dictionary<string, int>(_hitsByKey))
+            ? new ModeStats(_summaryLabel, _hitCount)
             : null;
 }

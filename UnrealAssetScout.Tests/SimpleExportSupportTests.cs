@@ -14,7 +14,7 @@ public sealed class SimpleExportSupportTests
         // Output must not change, because exports are compared across runs. Run under a culture that
         // writes a decimal comma, so a culture leaking into number formatting would show up here.
         using var temp = new TempDir();
-        var payload = new NumericPayload();
+        var payload = new { Single = 1.5f, Double = -12345.6789d, Large = 1.0e21d };
         var expected = new UTF8Encoding(false).GetBytes(JsonConvert.SerializeObject(payload, Formatting.Indented));
 
         var previousCulture = CultureInfo.CurrentCulture;
@@ -38,8 +38,10 @@ public sealed class SimpleExportSupportTests
     {
         using var temp = new TempDir();
         var outputPath = ExportPathUtils.ToOutputPath(temp.Path, "Game/AssetRegistry.bin", ".json");
+        var broken = Enumerable.Range(0, 1).Select<int, string>(_ => throw new InvalidOperationException("broken"));
+        var payload = new { Written = "written", Broken = broken };
 
-        var result = SimpleExportSupport.TryExportJson(Item("Game/AssetRegistry.bin"), temp.Path, _ => new ThrowingPayload());
+        var result = SimpleExportSupport.TryExportJson(Item("Game/AssetRegistry.bin"), temp.Path, _ => payload);
 
         Assert.True(result.Failed);
         Assert.False(File.Exists(outputPath));
@@ -50,29 +52,11 @@ public sealed class SimpleExportSupportTests
     {
         using var temp = new TempDir();
 
-        var result = SimpleExportSupport.TryExportJson(Item("Game/Localization/Game.locres"), temp.Path, _ => new SurrogatePayload());
+        var result = SimpleExportSupport.TryExportJson(Item("Game/Localization/Game.locres"), temp.Path, _ => new { Text = "\uD800" });
 
         Assert.True(result.Failed);
     }
 
     private static ExportItemInfo Item(string path) =>
         new(new FakeVfsProvider(StringComparer.OrdinalIgnoreCase), new FakeGameFile(path, [0]), "");
-
-    private sealed class NumericPayload
-    {
-        public float Single => 1.5f;
-        public double Double => -12345.6789d;
-        public double Large => 1.0e21d;
-    }
-
-    private sealed class ThrowingPayload
-    {
-        public string Written => "written";
-        public string Broken => throw new InvalidOperationException("broken");
-    }
-
-    private sealed class SurrogatePayload
-    {
-        public string Text => "\uD800";
-    }
 }

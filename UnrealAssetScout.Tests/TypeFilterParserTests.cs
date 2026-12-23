@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using UnrealAssetScout.TypeFiltering;
+﻿using UnrealAssetScout.TypeFiltering;
 using Superpower;
 
 namespace UnrealAssetScout.Tests;
@@ -100,7 +99,7 @@ public sealed class TypeFilterParserTests
     {
         var exception = Assert.Throws<ParseException>(() => Parser.Parse("USoundWave and"));
 
-        Assert.Contains("Syntax error", exception.Message, System.StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Syntax error", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -108,7 +107,7 @@ public sealed class TypeFilterParserTests
     {
         var exception = Assert.Throws<ParseException>(() => Parser.Parse("bla > )"));
 
-        Assert.Contains("comparison value", exception.Message, System.StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("comparison value", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     private static PackageModel CreatePackage(

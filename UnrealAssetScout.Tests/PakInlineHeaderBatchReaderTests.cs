@@ -12,7 +12,7 @@ public sealed class PakInlineHeaderBatchReaderTests
         // Offsets out of order, unaligned, and far apart, so a sort or a batching step that loses
         // track of which result belongs to which request shows up as a swapped hash.
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         WriteContainer(path, 3_000_000, (2_500_013, 100, 200, 0x33), (0, 10, 20, 0x11), (4_099, 30, 40, 0x22));
 
         var fingerprints = PakInlineHeaderBatchReader.ReadFingerprints(
@@ -27,8 +27,8 @@ public sealed class PakInlineHeaderBatchReaderTests
     {
         // The same offset in both, so only the container tells the two hashes apart.
         using var temp = new TempDir();
-        var first = System.IO.Path.Combine(temp.Path, "first.pak");
-        var second = System.IO.Path.Combine(temp.Path, "second.pak");
+        var first = Path.Combine(temp.Path, "first.pak");
+        var second = Path.Combine(temp.Path, "second.pak");
         WriteContainer(first, 8_192, (512, 1, 2, 0x41));
         WriteContainer(second, 8_192, (512, 1, 2, 0x42));
 
@@ -42,7 +42,7 @@ public sealed class PakInlineHeaderBatchReaderTests
     public void ReadFingerprints_ReturnsNullWhenTheStoredSizesDoNotMatch()
     {
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         WriteContainer(path, 8_192, (0, 10, 20, 0x11), (1_000, 30, 40, 0x22));
 
         var fingerprints = PakInlineHeaderBatchReader.ReadFingerprints(
@@ -55,7 +55,7 @@ public sealed class PakInlineHeaderBatchReaderTests
     public void ReadFingerprints_ReturnsNullForAnAllZeroHash()
     {
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         WriteContainer(path, 8_192, (0, 10, 20, 0x00));
 
         var fingerprints = PakInlineHeaderBatchReader.ReadFingerprints([Request(path, 0, 10, 20)], _ => null);
@@ -68,7 +68,7 @@ public sealed class PakInlineHeaderBatchReaderTests
     {
         // The header starts inside the file but its hash runs past the end: a short read.
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         var truncatedOffset = 8_192 - ModernHashOffset - 10;
         WriteContainer(path, 8_192, (0, 10, 20, 0x11), (truncatedOffset, 10, 20, 0x77));
 
@@ -82,8 +82,8 @@ public sealed class PakInlineHeaderBatchReaderTests
     public void ReadFingerprints_UsesTheFallbackForAContainerThatCannotBeOpened()
     {
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
-        var missing = System.IO.Path.Combine(temp.Path, "not-on-disk.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
+        var missing = Path.Combine(temp.Path, "not-on-disk.pak");
         WriteContainer(path, 8_192, (0, 10, 20, 0x11));
         var fallbackCalls = new List<int>();
 
@@ -104,7 +104,7 @@ public sealed class PakInlineHeaderBatchReaderTests
     public void ReadFingerprints_UsesTheFallbackForARequestWithNoContainerPath()
     {
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         WriteContainer(path, 8_192, (0, 10, 20, 0x11));
 
         var fingerprints = PakInlineHeaderBatchReader.ReadFingerprints(
@@ -120,7 +120,7 @@ public sealed class PakInlineHeaderBatchReaderTests
         // Enough headers that reads overlap, each with a hash unique to it, so a buffer shared
         // between concurrent reads shows up as a hash landing on the wrong request.
         using var temp = new TempDir();
-        var path = System.IO.Path.Combine(temp.Path, "a.pak");
+        var path = Path.Combine(temp.Path, "a.pak");
         const int count = 5_000;
         const int spacing = 700;
         var headers = Enumerable.Range(0, count)

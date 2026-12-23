@@ -1,6 +1,4 @@
-﻿using UnrealAssetScout.Config;
-
-namespace UnrealAssetScout.Tests;
+﻿namespace UnrealAssetScout.Tests;
 
 public sealed class IncrementalOptionTests
 {

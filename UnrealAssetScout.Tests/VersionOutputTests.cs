@@ -1,5 +1,4 @@
-﻿using UnrealAssetScout.Config;
-using UnrealAssetScout.Utils;
+﻿using UnrealAssetScout.Utils;
 
 namespace UnrealAssetScout.Tests;
 

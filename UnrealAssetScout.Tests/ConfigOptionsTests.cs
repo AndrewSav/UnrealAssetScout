@@ -1,5 +1,4 @@
 ﻿using UnrealAssetScout.Export;
-using UnrealAssetScout.Export.Exporters;
 
 namespace UnrealAssetScout.Tests;
 
@@ -57,7 +56,6 @@ public class ConfigOptionsTests
         var paksDir = Path.Combine(tempDir, "paks");
         var outerFile = Path.Combine(tempDir, "outer.rsp");
         var innerFile = Path.Combine(tempDir, "inner.rsp");
-        var outputDir = Path.Combine(tempDir, "out");
 
         Directory.CreateDirectory(tempDir);
         Directory.CreateDirectory(paksDir);

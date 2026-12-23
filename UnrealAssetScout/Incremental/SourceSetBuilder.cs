@@ -29,7 +29,7 @@ internal static class SourceSetBuilder
             return all
                 .Where(path => IsSource(path, mode))
                 .Where(path => InScope(path, filter, typeFilteredPaths))
-                .ToDictionary(path => path, path => new SourceCandidate(path, [path]));
+                .ToDictionary(path => path, path => new SourceCandidate([path]));
         }
 
         var payloadsByStem = all
@@ -43,7 +43,6 @@ internal static class SourceSetBuilder
             .ToDictionary(
                 path => path,
                 path => new SourceCandidate(
-                    path,
                     payloadsByStem.TryGetValue(Stem(path), out var payloads) ? [path, .. payloads] : [path]));
     }
 

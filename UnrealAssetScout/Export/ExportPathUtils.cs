@@ -114,7 +114,8 @@ internal static class ExportPathUtils
         try
         {
             using var textWriter = new StreamWriter(path, append: false, Utf8NoBomStrict, bufferSize: 65536);
-            using var jsonWriter = new JsonTextWriter(textWriter) { Formatting = Formatting.Indented };
+            using var jsonWriter = new JsonTextWriter(textWriter);
+            jsonWriter.Formatting = Formatting.Indented;
             var serializer = JsonSerializer.CreateDefault();
             serializer.Formatting = Formatting.Indented;
             serializer.Serialize(jsonWriter, value);

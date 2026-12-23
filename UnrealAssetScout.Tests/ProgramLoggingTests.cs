@@ -1,6 +1,5 @@
 ﻿using UnrealAssetScout.Statistics;
 using UnrealAssetScout.Utils;
-using Serilog;
 
 namespace UnrealAssetScout.Tests;
 

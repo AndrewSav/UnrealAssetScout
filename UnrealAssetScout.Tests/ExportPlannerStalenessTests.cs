@@ -46,7 +46,7 @@ public sealed class ExportPlannerStalenessTests
     public void Plan_ConstituentAdded_IsStale()
     {
         var sources = PlanInputsFixture.Sources("Game/A.uasset");
-        sources["Game/A.uasset"] = new SourceCandidate("Game/A.uasset", ["Game/A.uasset", "Game/A.ubulk"]);
+        sources["Game/A.uasset"] = new SourceCandidate(["Game/A.uasset", "Game/A.ubulk"]);
         var fingerprints = PlanInputsFixture.Fingerprints("Game/A.uasset", "Game/A.ubulk");
 
         var result = ExportPlanner.Plan(PlanInputsFixture.Create(

@@ -21,10 +21,9 @@ public class ListOutputFileTests
                 logFilePath: string.Empty,
                 logLibrariesEnabled: false);
 
-            using var fileWriter = new StreamWriter(outputFilePath);
-            ListProcessor.WriteOutputLine("plain-line", fileWriter);
-            fileWriter.Flush();
-            fileWriter.Dispose();
+            using (var fileWriter = new StreamWriter(outputFilePath))
+                ListProcessor.WriteOutputLine("plain-line", fileWriter);
+
             RuntimeLogging.CloseAndFlush();
 
             Assert.Contains("plain-line", consoleWriter.ToString());

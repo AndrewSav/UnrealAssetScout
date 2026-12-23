@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using UnrealAssetScout.Export;
+﻿using UnrealAssetScout.Export;
 using UnrealAssetScout.Incremental;
 
 namespace UnrealAssetScout.Tests;
