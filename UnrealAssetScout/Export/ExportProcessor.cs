@@ -250,7 +250,7 @@ public static class ExportProcessor
                 foreach (var exportedArtifact in specializedResult.ExportedArtifacts)
                     AppLog.Information("[EXPORTED] {Path} -> {OutPath}", exportedArtifact.LogPath, exportedArtifact.OutputPath);
 
-                modeStats.RecordHit(exportResult.StatKey);
+                modeStats.RecordHit();
                 recorder?.AddArtifacts(specializedResult.ExportedArtifacts);
                 recorder?.EndSource(SourceStatus.Ok);
                 return;
@@ -300,7 +300,7 @@ public static class ExportProcessor
                 foreach (var exportedArtifact in exportResult.ExportedArtifacts)
                     AppLog.Information("[EXPORTED] {Path} -> {OutPath}", exportedArtifact.LogPath, exportedArtifact.OutputPath);
 
-                modeStats.RecordHit(Path.GetExtension(item.Path));
+                modeStats.RecordHit();
                 recorder?.AddArtifacts(exportResult.ExportedArtifacts);
                 recorder?.EndSource(SourceStatus.Ok);
                 return;

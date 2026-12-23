@@ -5,5 +5,4 @@
 // the processor while the exporter owns the actual file-export work.
 internal readonly record struct SimpleFileExportResult(
     ExportAttemptResult SpecializedResult,
-    ExportAttemptResult RawFallbackResult,
-    string StatKey);
+    ExportAttemptResult RawFallbackResult);

@@ -1,6 +1,6 @@
 ﻿namespace UnrealAssetScout.Statistics;
 
-// Counts successful mode-specific processing hits for later reporting. A hit with a blank key is not counted.
+// Counts successful mode-specific processing hits for later reporting.
 // Owned by RunStatsAccumulator, configured by ExportProcessor for the active mode path, and built
 // into ModeStats when RunStats is assembled.
 internal sealed class ModeStatsAccumulator
@@ -10,13 +10,7 @@ internal sealed class ModeStatsAccumulator
 
     internal void SetSummaryLabel(string summaryLabel) => _summaryLabel = summaryLabel;
 
-    internal void RecordHit(string key)
-    {
-        if (string.IsNullOrWhiteSpace(key))
-            return;
-
-        _hitCount++;
-    }
+    internal void RecordHit() => _hitCount++;
 
     internal ModeStats? Build()
         => _hitCount > 0 && !string.IsNullOrWhiteSpace(_summaryLabel)

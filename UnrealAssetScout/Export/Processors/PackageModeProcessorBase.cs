@@ -72,7 +72,7 @@ internal abstract class PackageModeProcessorBase(string outputDir, bool verbose,
         foreach (var exportedArtifact in exportResult.ExportedArtifacts)
         {
             LogExport(packageContext, exportedArtifact);
-            ModeStats.RecordHit("count");
+            ModeStats.RecordHit();
         }
     }
 

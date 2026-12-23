@@ -19,6 +19,7 @@
   - It replaces the vulnerable Microsoft.Bcl.Memory 9.0.0 (CVE-2026-26127) with 11.0.0.
   - Textures are now decoded entirely in managed code, so `detex.dll` is no longer written next to the executable; an existing copy can be deleted.
   - PNG files are compressed differently and some pixels differ slightly, and models name their material slots differently.
+- `export raw` now counts files without an extension in its "Raw file(s) copied" total. They were always exported, only left out of the count.
 
 ## v0.5.0
 

@@ -20,15 +20,15 @@ internal static class SimpleFileExporter
 {
     internal static SimpleFileExportResult Export(ExportItemInfo item, string outputDir, SourceRecorder? recorder)
     {
-        var (specializedResult, statKey) = TryExportKnownFile(item, outputDir, recorder);
+        var specializedResult = TryExportKnownFile(item, outputDir, recorder);
         if (specializedResult.Succeeded)
-            return new SimpleFileExportResult(specializedResult, ExportAttemptResult.NotHandled(), statKey);
+            return new SimpleFileExportResult(specializedResult, ExportAttemptResult.NotHandled());
 
         var rawFallbackResult = ExportRaw(item, outputDir);
-        return new SimpleFileExportResult(specializedResult, rawFallbackResult, statKey);
+        return new SimpleFileExportResult(specializedResult, rawFallbackResult);
     }
 
-    private static (ExportAttemptResult Result, string StatKey) TryExportKnownFile(ExportItemInfo item, string outputDir, SourceRecorder? recorder)
+    private static ExportAttemptResult TryExportKnownFile(ExportItemInfo item, string outputDir, SourceRecorder? recorder)
     {
         var path = item.Path;
         var ext = Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
@@ -37,28 +37,28 @@ internal static class SimpleFileExporter
         {
             return ext switch
             {
-                "locres" => (SimpleExportSupport.TryExportJson<FTextLocalizationResource>(item, outputDir), ".locres"),
-                "locmeta" => (SimpleExportSupport.TryExportJson<FTextLocalizationMetaDataResource>(item, outputDir), ".locmeta"),
+                "locres" => SimpleExportSupport.TryExportJson<FTextLocalizationResource>(item, outputDir),
+                "locmeta" => SimpleExportSupport.TryExportJson<FTextLocalizationMetaDataResource>(item, outputDir),
                 _ when path.EndsWith("AssetRegistry.bin", StringComparison.OrdinalIgnoreCase) =>
-                    (SimpleExportSupport.TryExportJson<FAssetRegistryState>(item, outputDir), "AssetRegistry.bin"),
+                    SimpleExportSupport.TryExportJson<FAssetRegistryState>(item, outputDir),
                 "bin" when path.Contains("GlobalShaderCache", StringComparison.OrdinalIgnoreCase) =>
-                    (SimpleExportSupport.TryExportJson<FGlobalShaderCache>(item, outputDir), "GlobalShaderCache.bin"),
+                    SimpleExportSupport.TryExportJson<FGlobalShaderCache>(item, outputDir),
                 "ini" when path.Contains("BinaryConfig", StringComparison.OrdinalIgnoreCase) =>
-                    (SimpleExportSupport.TryExportJson<FConfigCacheIni>(item, outputDir), "BinaryConfig.ini"),
-                "ushaderbytecode" or "ushadercode" => (SimpleExportSupport.TryExportJson<FShaderCodeArchive>(item, outputDir), "." + ext),
-                "upipelinecache" => (SimpleExportSupport.TryExportJson<FPipelineCacheFile>(item, outputDir), ".upipelinecache"),
-                "stinfo" => (SimpleExportSupport.TryExportJson<FShaderTypeHashes>(item, outputDir), ".stinfo"),
-                "udic" => (OodleDictionaryExporter.TryExport(item, outputDir), ".udic"),
-                "bank" => (AudioBankExporter.TryExport<FModProvider>(item, outputDir, recorder), ".bank"),
-                "bnk" or "pck" => (AudioBankExporter.TryExport<WwiseProvider>(item, outputDir, recorder), "." + ext),
-                "awb" => (CriWareExporter.TryExport<AwbReader>(item, outputDir), ".awb"),
-                "acb" => (CriWareExporter.TryExport<AcbReader>(item, outputDir), ".acb"),
-                _ => (ExportAttemptResult.NotHandled(), string.Empty)
+                    SimpleExportSupport.TryExportJson<FConfigCacheIni>(item, outputDir),
+                "ushaderbytecode" or "ushadercode" => SimpleExportSupport.TryExportJson<FShaderCodeArchive>(item, outputDir),
+                "upipelinecache" => SimpleExportSupport.TryExportJson<FPipelineCacheFile>(item, outputDir),
+                "stinfo" => SimpleExportSupport.TryExportJson<FShaderTypeHashes>(item, outputDir),
+                "udic" => OodleDictionaryExporter.TryExport(item, outputDir),
+                "bank" => AudioBankExporter.TryExport<FModProvider>(item, outputDir, recorder),
+                "bnk" or "pck" => AudioBankExporter.TryExport<WwiseProvider>(item, outputDir, recorder),
+                "awb" => CriWareExporter.TryExport<AwbReader>(item, outputDir),
+                "acb" => CriWareExporter.TryExport<AcbReader>(item, outputDir),
+                _ => ExportAttemptResult.NotHandled()
             };
         }
         catch (Exception e)
         {
-            return (ExportAttemptResult.Failure(path, e.Message), string.Empty);
+            return ExportAttemptResult.Failure(path, e.Message);
         }
     }
 
